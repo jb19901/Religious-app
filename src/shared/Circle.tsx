@@ -1,3 +1,4 @@
+import { Tap } from '../core/haptics';
 import React, { useState } from 'react';
 import { View, Text, TextInput, Pressable, Share, ActivityIndicator } from 'react-native';
 import { supabase } from '../core/supabase';
@@ -136,10 +137,10 @@ function RealCircle() {
           <View key={it.id} style={{ paddingVertical: 12, borderBottomWidth: 1, borderColor: t.line }}>
             <Text style={{ fontFamily: sans, fontSize: 12, color: t.muted }}>{it.who}</Text>
             <Body style={{ marginVertical: 4 }}>{it.text}</Body>
-            <Pressable onPress={() => act(() => api.setPrayed(it.id, me, !it.iPrayed))} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            <Tap onPress={() => act(() => api.setPrayed(it.id, me, !it.iPrayed))} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
               <Blossom size={18} opacity={it.iPrayed ? 1 : 0.35} />
               <Text style={{ fontFamily: sans, fontSize: 13, color: it.iPrayed ? t.primary : t.muted, fontWeight: '600' }}>{it.iPrayed ? 'You prayed for this' : 'I prayed for this'} · {it.prayed}</Text>
-            </Pressable>
+            </Tap>
           </View>
         ))}
         <Field value={draft} onChangeText={setDraft} placeholder="Share an intention with your circle…" maxLength={300} />
@@ -211,10 +212,10 @@ function SampleCircle() {
             <View key={i} style={{ paddingVertical: 12, borderBottomWidth: 1, borderColor: t.line }}>
               <Text style={{ fontFamily: sans, fontSize: 12, color: t.muted }}>{it.who}</Text>
               <Body style={{ marginVertical: 4 }}>{it.text}</Body>
-              <Pressable onPress={() => setPrayedFor(did ? prayedFor.filter((x) => x !== i) : [...(prayedFor ?? []), i])} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              <Tap onPress={() => setPrayedFor(did ? prayedFor.filter((x) => x !== i) : [...(prayedFor ?? []), i])} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                 <Blossom size={18} opacity={did ? 1 : 0.35} />
                 <Text style={{ fontFamily: sans, fontSize: 13, color: did ? t.primary : t.muted, fontWeight: '600' }}>{did ? 'You prayed for this' : 'I prayed for this'} · {it.prayed + (did ? 1 : 0)}</Text>
-              </Pressable>
+              </Tap>
             </View>
           );
         })}

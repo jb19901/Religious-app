@@ -1,7 +1,9 @@
+import { Tap } from '../core/haptics';
 import React, { useState, useRef, useEffect } from 'react';
 import { View, Text, ScrollView, Pressable, Platform, AppState } from 'react-native';
 import { syncReminders } from '../core/notify';
 import { startPurchases } from '../core/purchases';
+import { HAPTICS_KEY, setHapticsEnabled } from '../core/haptics';
 import { useTheme, Blossom, Label } from '../core/ui';
 import { sans, serif } from '../core/theme';
 import { useEdition } from './edition';
@@ -29,6 +31,8 @@ export function Shell({ reminders, topInset = 0 }: { reminders: { id: string; ti
   const ed = useEdition();
   const [tab, setTab] = useState(0);
   useEffect(() => { startPurchases(ed.id); }, [ed.id]);
+  const [haptics] = useStored<boolean>(HAPTICS_KEY, true);
+  useEffect(() => { setHapticsEnabled(haptics ?? true); }, [haptics]);
   const [consent, setConsent, ready] = useStored<boolean>(`${ed.id}:consent`, false);
   const scroll = useRef<any>(null);
   if (!ready) return <View style={{ flex: 1, backgroundColor: t.bg }} />;
@@ -52,10 +56,10 @@ export function Shell({ reminders, topInset = 0 }: { reminders: { id: string; ti
       </ScrollView>
       <View style={{ flexDirection: 'row', borderTopWidth: 1, borderColor: t.line, backgroundColor: '#FFFFFFEE', paddingBottom: Platform.OS === 'ios' ? 24 : 8, paddingTop: 8 }}>
         {tabs.map((x, i) => (
-          <Pressable key={x.label} onPress={() => { setTab(i); scroll.current?.scrollTo({ y: 0, animated: false }); }} style={{ flex: 1, alignItems: 'center', gap: 2 }}>
+          <Tap key={x.label} onPress={() => { setTab(i); scroll.current?.scrollTo({ y: 0, animated: false }); }} style={{ flex: 1, alignItems: 'center', gap: 2 }}>
             <Text style={{ fontSize: 20, color: i === tab ? t.primary : t.muted }}>{x.glyph}</Text>
             <Text style={{ fontFamily: sans, fontSize: 11, color: i === tab ? t.primary : t.muted, fontWeight: i === tab ? '700' : '400' }}>{x.label}</Text>
-          </Pressable>
+          </Tap>
         ))}
       </View>
     </View>

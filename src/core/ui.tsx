@@ -1,3 +1,4 @@
+import { Tap } from './haptics';
 import React, { createContext, useContext, useState } from 'react';
 import { View, Text, Pressable, StyleSheet, ViewStyle, TextStyle, Linking } from 'react-native';
 import Svg, { Circle, Ellipse, G, Path } from 'react-native-svg';
@@ -95,16 +96,16 @@ export function Button({ title, onPress, kind = 'primary', style, small }: { tit
   const bg = kind === 'primary' ? t.primary : kind === 'soft' ? t.primarySoft : kind === 'gold' ? t.gold : 'transparent';
   const fg = kind === 'primary' || kind === 'gold' ? '#FFFFFF' : t.primary;
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => [{ backgroundColor: bg, paddingVertical: small ? 8 : 13, paddingHorizontal: small ? 14 : 20, borderRadius: 999, alignItems: 'center', opacity: pressed ? 0.75 : 1, borderWidth: kind === 'ghost' ? 1 : 0, borderColor: t.primary }, style]}>
+    <Tap onPress={onPress} style={({ pressed }) => [{ backgroundColor: bg, paddingVertical: small ? 8 : 13, paddingHorizontal: small ? 14 : 20, borderRadius: 999, alignItems: 'center', opacity: pressed ? 0.75 : 1, borderWidth: kind === 'ghost' ? 1 : 0, borderColor: t.primary }, style]}>
       <Text style={{ color: fg, fontFamily: sans, fontWeight: '600', fontSize: small ? 13 : 15 }}>{title}</Text>
-    </Pressable>
+    </Tap>
   );
 }
 
 export function CheckRow({ title, sub, done, onToggle, right, locked }: { title: string; sub?: string; done: boolean; onToggle: () => void; right?: React.ReactNode; locked?: boolean }) {
   const t = useTheme();
   return (
-    <Pressable onPress={onToggle} style={({ pressed }) => [styles.row, { borderColor: t.line, opacity: pressed ? 0.7 : 1 }]}>
+    <Tap onPress={onToggle} style={({ pressed }) => [styles.row, { borderColor: t.line, opacity: pressed ? 0.7 : 1 }]}>
       <View style={[styles.check, { borderColor: done ? t.primary : t.line, backgroundColor: done ? t.primary : '#fff' }]}>
         {done ? <Text style={{ color: '#fff', fontSize: 14, fontWeight: '700' }}>✓</Text> : null}
       </View>
@@ -113,7 +114,7 @@ export function CheckRow({ title, sub, done, onToggle, right, locked }: { title:
         {sub ? <Text style={{ fontFamily: sans, fontSize: 13, color: t.muted, marginTop: 2 }}>{sub}</Text> : null}
       </View>
       {right}
-    </Pressable>
+    </Tap>
   );
 }
 
@@ -127,10 +128,10 @@ export function Expander({ title, children, tag }: { title: string; children: Re
   const [open, setOpen] = useState(false);
   return (
     <View style={{ borderBottomWidth: 1, borderColor: t.line }}>
-      <Pressable onPress={() => setOpen(!open)} style={{ paddingVertical: 14, flexDirection: 'row', alignItems: 'center' }}>
+      <Tap onPress={() => setOpen(!open)} style={{ paddingVertical: 14, flexDirection: 'row', alignItems: 'center' }}>
         <Text style={{ flex: 1, fontFamily: serif, fontSize: 19, color: t.ink }}>{title}</Text>
         <Text style={{ color: t.muted, fontSize: 18 }}>{open ? '−' : '+'}</Text>
-      </Pressable>
+      </Tap>
       {open ? <View style={{ paddingBottom: 14 }}>{tag}{children}</View> : null}
     </View>
   );
@@ -148,9 +149,9 @@ export function Pill({ text, color, bg }: { text: string; color?: string; bg?: s
 export function Toggle({ on, onChange }: { on: boolean; onChange: (v: boolean) => void }) {
   const t = useTheme();
   return (
-    <Pressable onPress={() => onChange(!on)} style={{ width: 46, height: 28, borderRadius: 14, backgroundColor: on ? t.primary : t.line, padding: 3, justifyContent: 'center' }}>
+    <Tap onPress={() => onChange(!on)} style={{ width: 46, height: 28, borderRadius: 14, backgroundColor: on ? t.primary : t.line, padding: 3, justifyContent: 'center' }}>
       <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: '#fff', alignSelf: on ? 'flex-end' : 'flex-start' }} />
-    </Pressable>
+    </Tap>
   );
 }
 
