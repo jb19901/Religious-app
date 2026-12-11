@@ -11,6 +11,7 @@ import { useStored } from '../core/storage';
 import { CircleScreen } from './Circle';
 import { MeScreen } from './Me';
 import { Onboarding } from './Onboarding';
+import { PageTurn } from '../core/PageTurn';
 
 /** Keeps the phone's scheduled reminders in step with the switches in Me and today's prayer times. */
 function ReminderSync({ ask }: { ask: boolean }) {
@@ -52,7 +53,7 @@ export function Shell({ reminders, topInset = 0 }: { reminders: { id: string; ti
         <Text style={{ fontFamily: serif, fontSize: 22, color: t.ink, letterSpacing: 0.5 }}>{ed.name}</Text>
       </View>
       <ScrollView showsVerticalScrollIndicator={false} ref={scroll} style={{ flex: 1 }} contentContainerStyle={{ padding: 16, paddingBottom: 40 }}>
-        {tabs[tab].el}
+        <PageTurn page={tab}>{tabs[tab].el}</PageTurn>
       </ScrollView>
       <View style={{ flexDirection: 'row', borderTopWidth: 1, borderColor: t.line, backgroundColor: '#FFFFFFEE', paddingBottom: Platform.OS === 'ios' ? 24 : 8, paddingTop: 8 }}>
         {tabs.map((x, i) => (
