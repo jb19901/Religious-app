@@ -5,6 +5,7 @@ import { sans } from '../core/theme';
 import { useStored, clearAll } from '../core/storage';
 import { useEdition } from './edition';
 import { useSubscribed } from './useLog';
+import { purchasesEnabled } from '../core/purchases';
 
 function Row({ title, sub, right }: { title: string; sub?: string; right: React.ReactNode }) {
   const t = useTheme();
@@ -41,7 +42,9 @@ export function MeScreen({ reminders }: { reminders: { id: string; title: string
       </Card>
       <Card>
         <H2>{ed.name} Plus</H2>
-        <Row title={sub ? 'Plus is active (prototype)' : 'Free plan'} sub={sub ? 'Circle and seasonal program unlocked' : 'Daily practice is free forever'} right={<Toggle on={!!sub} onChange={setSub} />} />
+        {purchasesEnabled
+          ? <Row title={sub ? 'Plus is active' : 'Free plan'} sub={sub ? 'Manage or cancel in your store subscriptions' : 'Daily practice is free forever. Open the Circle tab to try Plus.'} right={null} />
+          : <Row title={sub ? 'Plus is active (preview)' : 'Free plan'} sub={sub ? 'Circle and seasonal program unlocked' : 'Daily practice is free forever'} right={<Toggle on={!!sub} onChange={setSub} />} />}
       </Card>
       <SeasonPicker />
       <Card>
