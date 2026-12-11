@@ -1,17 +1,18 @@
 // Builds one of two store apps from this codebase. Pick with EXPO_PUBLIC_EDITION=catholic or =muslim.
-// Store IDs below are first guesses: they become permanent once a build is uploaded, so confirm before then.
+// Store IDs: com.rosaryhours.app (Rosary Hours) and com.getsalahcircle.app (com.salahcircle.app is already used on Google Play).
+// IDs become permanent once a build is uploaded, so confirm before then.
 const EDITIONS = {
   catholic: {
-    name: 'Rosary Path',
-    slug: 'rosary-path',
-    id: 'com.rosarypath.app',
-    scheme: 'rosarypath',
+    name: 'Rosary Hours',
+    slug: 'rosary-hours',
+    id: 'com.rosaryhours.app',
+    scheme: 'rosaryhours',
     plugins: [['expo-notifications', {}]],
   },
   muslim: {
     name: 'Salah Circle',
     slug: 'salah-circle',
-    id: 'com.salahcircle.app',
+    id: 'com.getsalahcircle.app',
     scheme: 'salahcircle',
     plugins: [
       ['expo-location', { locationWhenInUsePermission: 'Salah Circle uses your location only on this phone, to work out prayer times and the qibla direction.' }],
