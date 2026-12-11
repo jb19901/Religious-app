@@ -1,4 +1,4 @@
--- Real circles for Rosary Path and Salah Circle (one Supabase project serves both apps).
+-- Real circles for Rosary Hours and Salah Circle (one Supabase project serves both apps).
 -- Privacy: the server only holds what a circle needs. Prayer logs and streaks stay on the phone.
 
 create table public.profiles (

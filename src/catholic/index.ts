@@ -8,7 +8,7 @@ import { useCatholicReminderPlan } from './reminders';
 
 export const catholic: Edition = {
   id: 'catholic',
-  name: 'Rosary Path',
+  name: 'Rosary Hours',
   tagline: 'A gentle daily companion for Catholic life',
   theme: catholicTheme,
   welcome: 'Each day we\'ll show you a few simple practices: prayer, the Rosary, the readings, and the seasons of the Church. Small steps, kept with love.',

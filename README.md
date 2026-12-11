@@ -1,10 +1,10 @@
-# Rosary Path + Salah Circle (prototype)
+# Rosary Hours + Salah Circle (prototype)
 
 One shared Expo (React Native) codebase, two faith editions. Runs on iPhone, Android and web.
 
 ## Run it
     npm install
-    EXPO_PUBLIC_EDITION=catholic npx expo start   # Rosary Path
+    EXPO_PUBLIC_EDITION=catholic npx expo start   # Rosary Hours
     EXPO_PUBLIC_EDITION=muslim npx expo start     # Salah Circle
     npx expo start --web                           # web preview with an edition switcher
 
