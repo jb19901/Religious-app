@@ -1,3 +1,4 @@
+import { Tap } from '../core/haptics';
 import { useHeading } from '../core/heading';
 import { locateMe } from './location';
 import React, { useState } from 'react';
@@ -37,13 +38,13 @@ function Tasbih() {
           <Button small kind="soft" title="Start again" onPress={() => { setStep(0); setN(0); }} />
         </View>
       ) : (
-        <Pressable onPress={tap} style={{ alignItems: 'center', backgroundColor: '#fff', borderRadius: 20, paddingVertical: 20, marginTop: 10 }}>
+        <Tap onPress={tap} style={{ alignItems: 'center', backgroundColor: '#fff', borderRadius: 20, paddingVertical: 20, marginTop: 10 }}>
           <Text style={{ fontSize: 30, color: t.ink, writingDirection: 'rtl' }}>{cur.arabic}</Text>
           <Text style={{ fontVariant: ['lining-nums'], fontFamily: serif, fontSize: 18, color: t.ink, marginTop: 6 }}>{cur.translit}</Text>
           <Text style={{ fontFamily: sans, fontSize: 13, color: t.muted }}>{cur.meaning}</Text>
           <Text style={{ fontVariant: ['lining-nums'], fontFamily: serif, fontSize: 40, color: t.primary, marginTop: 10 }}>{n}<Text style={{ fontSize: 18, color: t.muted }}> / {cur.count}</Text></Text>
           <Text style={{ fontFamily: sans, fontSize: 12, color: t.muted }}>Tap here to count</Text>
-        </Pressable>
+        </Tap>
       )}
       <Review note="dhikr text & transliteration" />
     </Card>
@@ -72,9 +73,9 @@ function Ramadan() {
         {Array.from({ length: 30 }, (_, i) => i + 1).map((d) => {
           const ok = (fasts ?? []).includes(d);
           return (
-            <Pressable key={d} onPress={() => setFasts(ok ? fasts.filter((x) => x !== d) : [...(fasts ?? []), d])} style={{ width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: ok ? t.gold : '#fff', borderWidth: 1, borderColor: ok ? t.gold : t.line }}>
+            <Tap key={d} onPress={() => setFasts(ok ? fasts.filter((x) => x !== d) : [...(fasts ?? []), d])} style={{ width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: ok ? t.gold : '#fff', borderWidth: 1, borderColor: ok ? t.gold : t.line }}>
               <Text style={{ fontFamily: sans, fontSize: 12, color: ok ? '#fff' : t.muted }}>{d}</Text>
-            </Pressable>
+            </Tap>
           );
         })}
       </View>
@@ -102,9 +103,9 @@ function QuranPlan() {
         {Array.from({ length: 30 }, (_, i) => i + 1).map((j) => {
           const ok = r.includes(j);
           return (
-            <Pressable key={j} onPress={() => setRead(ok ? r.filter((x) => x !== j) : [...r, j])} style={{ width: 44, height: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: ok ? t.primary : t.primarySoft }}>
+            <Tap key={j} onPress={() => setRead(ok ? r.filter((x) => x !== j) : [...r, j])} style={{ width: 44, height: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: ok ? t.primary : t.primarySoft }}>
               <Text style={{ fontFamily: sans, fontSize: 13, color: ok ? '#fff' : t.primary, fontWeight: '600' }}>{j}</Text>
-            </Pressable>
+            </Tap>
           );
         })}
       </View>
@@ -138,15 +139,15 @@ function Settings() {
   const [locating, setLocating] = useState(false);
   const [locNote, setLocNote] = useState<string | null>(null);
   const chip = (label: string, on: boolean, onPress: () => void) => (
-    <Pressable key={label} onPress={onPress} style={{ paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, backgroundColor: on ? t.primary : t.primarySoft, marginRight: 6, marginBottom: 6 }}>
+    <Tap key={label} onPress={onPress} style={{ paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, backgroundColor: on ? t.primary : t.primarySoft, marginRight: 6, marginBottom: 6 }}>
       <Text style={{ fontFamily: sans, fontSize: 13, color: on ? '#fff' : t.primary }}>{label}</Text>
-    </Pressable>
+    </Tap>
   );
   return (
     <Card>
       <H2>Prayer time settings</H2>
       <Label style={{ marginTop: 8 }}>Location</Label>
-      <Pressable onPress={() => setOpen(open === 'city' ? null : 'city')}><Body>📍 {r.city.name}{cur.city === GPS ? ' (my location)' : ''}  <Text style={{ color: t.primary }}>change</Text></Body></Pressable>
+      <Tap onPress={() => setOpen(open === 'city' ? null : 'city')}><Body>📍 {r.city.name}{cur.city === GPS ? ' (my location)' : ''}  <Text style={{ color: t.primary }}>change</Text></Body></Tap>
       {open === 'city' ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginTop: 8 }}>
         {chip(locating ? 'Finding you…' : 'Use my location', cur.city === GPS, async () => {
           setLocating(true); setLocNote(null);
@@ -160,7 +161,7 @@ function Settings() {
       {locNote ? <Body muted style={{ fontSize: 12 }}>{locNote}</Body> : null}
 
       <Label style={{ marginTop: 14 }}>Calculation method</Label>
-      <Pressable onPress={() => setOpen(open === 'method' ? null : 'method')}><Body>{methodLabels[r.method]}{cur.method ? '' : ' (regional default)'}  <Text style={{ color: t.primary }}>change</Text></Body></Pressable>
+      <Tap onPress={() => setOpen(open === 'method' ? null : 'method')}><Body>{methodLabels[r.method]}{cur.method ? '' : ' (regional default)'}  <Text style={{ color: t.primary }}>change</Text></Body></Tap>
       {open === 'method' ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginTop: 8 }}>
         {chip('Regional default', !cur.method, () => { setS({ ...cur, method: null }); setOpen(null); })}
         {(Object.keys(methodLabels) as MethodId[]).map((m) => chip(methodLabels[m], cur.method === m, () => { setS({ ...cur, method: m }); setOpen(null); }))}

@@ -1,3 +1,4 @@
+import { Tap } from '../core/haptics';
 import React from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { Card, H2, Body, Button, Label, Toggle, useTheme, Guess } from '../core/ui';
@@ -6,6 +7,7 @@ import { useStored, clearAll } from '../core/storage';
 import { useEdition } from './edition';
 import { useSubscribed } from './useLog';
 import { purchasesEnabled } from '../core/purchases';
+import { HAPTICS_KEY, setHapticsEnabled, tick } from '../core/haptics';
 
 function Row({ title, sub, right }: { title: string; sub?: string; right: React.ReactNode }) {
   const t = useTheme();
@@ -24,6 +26,7 @@ export function MeScreen({ reminders }: { reminders: { id: string; title: string
   const ed = useEdition();
   const [sub, setSub] = useSubscribed();
   const [rem, setRem] = useStored<Record<string, boolean>>(`${ed.id}:reminders`, {});
+  const [haptics, setHaptics] = useStored<boolean>(HAPTICS_KEY, true);
   const [share, setShare] = useStored<boolean>(`${ed.id}:shareCheckins`, true);
   return (
     <View>
@@ -32,6 +35,7 @@ export function MeScreen({ reminders }: { reminders: { id: string; title: string
         {reminders.map((r) => (
           <Row key={r.id} title={r.title} sub={r.sub} right={<Toggle on={(rem ?? {})[r.id] ?? true} onChange={(v) => setRem({ ...(rem ?? {}), [r.id]: v })} />} />
         ))}
+        <Row title="Gentle vibration" sub="A faint tick when you tap a button" right={<Toggle on={haptics ?? true} onChange={(v) => { setHaptics(v); setHapticsEnabled(v); if (v) tick(); }} />} />
         <Body muted style={{ fontSize: 12, marginTop: 8 }}>Alerts arrive on your phone even when the app is closed. The web preview only saves your choices.</Body>
       </Card>
       <Card>
@@ -68,10 +72,10 @@ function SeasonPicker() {
   const chip = (key: string | null, label: string, colour: string) => {
     const on = (preview ?? null) === key;
     return (
-      <Pressable key={label} onPress={() => setPreview(key)} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, borderWidth: 1, borderColor: on ? colour : t.line, backgroundColor: on ? colour : '#fff', marginRight: 6, marginBottom: 6 }}>
+      <Tap key={label} onPress={() => setPreview(key)} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, borderWidth: 1, borderColor: on ? colour : t.line, backgroundColor: on ? colour : '#fff', marginRight: 6, marginBottom: 6 }}>
         <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: on ? '#fff' : colour }} />
         <Text style={{ fontFamily: sans, fontSize: 13, color: on ? '#fff' : t.ink }}>{label}</Text>
-      </Pressable>
+      </Tap>
     );
   };
   return (

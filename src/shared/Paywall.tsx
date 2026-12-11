@@ -1,3 +1,4 @@
+import { Tap } from '../core/haptics';
 import React, { useEffect, useState } from 'react';
 import { View, Pressable, Text, Linking, ActivityIndicator, Platform } from 'react-native';
 import { purchasesEnabled, loadPlans, buy, restore, Plan } from '../core/purchases';
@@ -47,13 +48,13 @@ function StorePaywall({ onClose }: { onClose?: () => void }) {
       <Benefits />
       <Card>
         {plans === null ? <ActivityIndicator color={t.primary} /> : plans.map((p) => (
-          <Pressable key={p.id} onPress={() => setPick(p.id)} style={{ flexDirection: 'row', alignItems: 'center', padding: 14, borderRadius: 16, borderWidth: 1.5, borderColor: chosen?.id === p.id ? t.primary : t.line, marginBottom: 10, backgroundColor: chosen?.id === p.id ? t.primarySoft : '#fff' }}>
+          <Tap key={p.id} onPress={() => setPick(p.id)} style={{ flexDirection: 'row', alignItems: 'center', padding: 14, borderRadius: 16, borderWidth: 1.5, borderColor: chosen?.id === p.id ? t.primary : t.line, marginBottom: 10, backgroundColor: chosen?.id === p.id ? t.primarySoft : '#fff' }}>
             <View style={{ flex: 1 }}>
               <Text style={{ fontFamily: sans, fontSize: 16, fontWeight: '600', color: t.ink }}>{p.id === 'year' ? 'Yearly' : 'Monthly'}</Text>
               <Text style={{ fontFamily: sans, fontSize: 13, color: t.muted }}>{p.trial ? `Includes a ${p.trial}` : p.id === 'year' ? 'Best value' : 'Cancel any time'}</Text>
             </View>
             <Text style={{ fontFamily: sans, fontSize: 17, fontWeight: '700', color: t.ink }}>{p.price}<Text style={{ fontSize: 13, fontWeight: '400', color: t.muted }}>{p.id === 'year' ? ' / year' : ' / month'}</Text></Text>
-          </Pressable>
+          </Tap>
         ))}
         {chosen ? <Button title={busy ? 'One moment…' : chosen.trial ? 'Start free trial' : 'Subscribe'} onPress={() => !busy && go(() => buy(chosen), '')} /> : null}
         {msg ? <Body style={{ color: '#A0463C', fontSize: 13, marginTop: 8, textAlign: 'center' }}>{msg}</Body> : null}
@@ -97,13 +98,13 @@ function PreviewPaywall({ onClose }: { onClose?: () => void }) {
       </Card>
       <Card>
         {(['year', 'month'] as const).map((p) => (
-          <Pressable key={p} onPress={() => setPlan(p)} style={{ flexDirection: 'row', alignItems: 'center', padding: 14, borderRadius: 16, borderWidth: 1.5, borderColor: plan === p ? t.primary : t.line, marginBottom: 10, backgroundColor: plan === p ? t.primarySoft : '#fff' }}>
+          <Tap key={p} onPress={() => setPlan(p)} style={{ flexDirection: 'row', alignItems: 'center', padding: 14, borderRadius: 16, borderWidth: 1.5, borderColor: plan === p ? t.primary : t.line, marginBottom: 10, backgroundColor: plan === p ? t.primarySoft : '#fff' }}>
             <View style={{ flex: 1 }}>
               <Text style={{ fontFamily: sans, fontSize: 16, fontWeight: '600', color: t.ink }}>{p === 'year' ? 'Yearly' : 'Monthly'}</Text>
               <Text style={{ fontFamily: sans, fontSize: 13, color: t.muted }}>{p === 'year' ? 'Best value' : 'Cancel any time'}</Text>
             </View>
             <Text style={{ fontFamily: sans, fontSize: 17, fontWeight: '700', color: t.ink }}>{p === 'year' ? tier.year : tier.month}<Text style={{ fontSize: 13, fontWeight: '400', color: t.muted }}>{p === 'year' ? ' / year' : ' / month'}</Text></Text>
-          </Pressable>
+          </Tap>
         ))}
         <Button title="Start 7-day free trial" onPress={() => { setSub(true); onClose?.(); }} />
         <Body muted style={{ fontSize: 12, textAlign: 'center', marginTop: 8 }}>Preview: no payment is taken. Tapping unlocks Plus on this device.</Body>
@@ -113,9 +114,9 @@ function PreviewPaywall({ onClose }: { onClose?: () => void }) {
         <Label>Preview only: price tier by country</Label>
         <View style={{ flexDirection: 'row', gap: 8, marginTop: 4 }}>
           {tiers.map((x) => (
-            <Pressable key={x.id} onPress={() => setTierId(x.id)} style={{ flex: 1, padding: 8, borderRadius: 12, backgroundColor: x.id === tierId ? t.primary : t.primarySoft }}>
+            <Tap key={x.id} onPress={() => setTierId(x.id)} style={{ flex: 1, padding: 8, borderRadius: 12, backgroundColor: x.id === tierId ? t.primary : t.primarySoft }}>
               <Text style={{ textAlign: 'center', fontFamily: sans, fontSize: 13, fontWeight: '600', color: x.id === tierId ? '#fff' : t.primary }}>{x.label}</Text>
-            </Pressable>
+            </Tap>
           ))}
         </View>
         <Body muted style={{ fontSize: 12, marginTop: 8 }}>{tier.examples}</Body>

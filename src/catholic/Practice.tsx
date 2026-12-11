@@ -1,3 +1,4 @@
+import { Tap } from '../core/haptics';
 import React, { useState } from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { Card, H1, H2, Body, Label, Button, Expander, Review, Guess, Sprig, Pill, useTheme, Blossom } from '../core/ui';
@@ -49,7 +50,7 @@ function Rosary() {
       <Label>Decade {decade + 1} of 5</Label>
       <H2 style={{ fontSize: 22 }}>{m.list[decade]}</H2>
       <Body muted style={{ fontSize: 13 }}>Our Father · 10 Hail Marys · Glory Be</Body>
-      <Pressable onPress={tap} style={{ marginTop: 16, alignItems: 'center', paddingVertical: 18, backgroundColor: '#fff', borderRadius: 20 }}>
+      <Tap onPress={tap} style={{ marginTop: 16, alignItems: 'center', paddingVertical: 18, backgroundColor: '#fff', borderRadius: 20 }}>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, width: 230 }}>
           {Array.from({ length: 10 }, (_, i) => (
             <View key={i} style={{ width: 18, height: 18, borderRadius: 9, backgroundColor: i < bead ? t.primary : t.primarySoft, borderWidth: 1, borderColor: i < bead ? t.gold : t.line }} />
@@ -57,7 +58,7 @@ function Rosary() {
         </View>
         <Text style={{ fontVariant: ['lining-nums'], fontFamily: serif, fontSize: 32, color: t.ink, marginTop: 12 }}>{bead} / 10</Text>
         <Text style={{ fontFamily: sans, color: t.muted, fontSize: 13 }}>Tap anywhere here for each Hail Mary</Text>
-      </Pressable>
+      </Tap>
       <Button small kind="ghost" style={{ marginTop: 12, alignSelf: 'center' }} title="End early" onPress={() => setDecade(-1)} />
     </Card>
   );
@@ -92,9 +93,9 @@ function Lent() {
       <Label style={{ marginTop: 14 }}>My Lenten sacrifice</Label>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         {options.map((o) => (
-          <Pressable key={o} onPress={() => setSacrifice(o)} style={{ paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, backgroundColor: sacrifice === o ? '#6E5D9E' : '#fff' }}>
+          <Tap key={o} onPress={() => setSacrifice(o)} style={{ paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, backgroundColor: sacrifice === o ? '#6E5D9E' : '#fff' }}>
             <Text style={{ fontFamily: sans, fontSize: 13, color: sacrifice === o ? '#fff' : '#6E5D9E' }}>{o}</Text>
-          </Pressable>
+          </Tap>
         ))}
       </View>
 
@@ -124,12 +125,12 @@ function SacramentTracker() {
         {sundays.map((s) => {
           const ok = isDone('mass', s);
           return (
-            <Pressable key={dayKey(s)} onPress={() => toggle('mass', s)} style={{ alignItems: 'center', gap: 4 }}>
+            <Tap key={dayKey(s)} onPress={() => toggle('mass', s)} style={{ alignItems: 'center', gap: 4 }}>
               <View style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: ok ? t.primary : t.primarySoft, alignItems: 'center', justifyContent: 'center' }}>
                 <Text style={{ color: ok ? '#fff' : t.muted, fontSize: 12 }}>{ok ? '✓' : ''}</Text>
               </View>
               <Text style={{ fontFamily: sans, fontSize: 10, color: t.muted }}>{s.getDate()}/{s.getMonth() + 1}</Text>
-            </Pressable>
+            </Tap>
           );
         })}
       </View>
