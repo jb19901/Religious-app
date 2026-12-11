@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { View, Text, ScrollView, Pressable, Platform, AppState } from 'react-native';
 import { syncReminders } from '../core/notify';
+import { startPurchases } from '../core/purchases';
 import { useTheme, Blossom, Label } from '../core/ui';
 import { sans, serif } from '../core/theme';
 import { useEdition } from './edition';
@@ -27,6 +28,7 @@ export function Shell({ reminders, topInset = 0 }: { reminders: { id: string; ti
   const t = useTheme();
   const ed = useEdition();
   const [tab, setTab] = useState(0);
+  useEffect(() => { startPurchases(ed.id); }, [ed.id]);
   const [consent, setConsent, ready] = useStored<boolean>(`${ed.id}:consent`, false);
   const scroll = useRef<any>(null);
   if (!ready) return <View style={{ flex: 1, backgroundColor: t.bg }} />;
