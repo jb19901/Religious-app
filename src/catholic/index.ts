@@ -4,6 +4,7 @@ import { CatholicToday } from './Today';
 import { CatholicPractice } from './Practice';
 import { CrossBouquet, CatholicCorner } from './Art';
 import { catholicSeasons, catholicSeasonKey } from './liturgy';
+import { useCatholicReminderPlan } from './reminders';
 
 export const catholic: Edition = {
   id: 'catholic',
@@ -23,6 +24,7 @@ export const catholic: Edition = {
   coreItems: ['offering', 'angelus', 'rosary', 'readings', 'examen'],
   keptRule: (ids) => ids.length > 0,
   seasonalProgram: 'Lent and Advent programs',
+  useReminderPlan: useCatholicReminderPlan,
   circle: {
     checkInLabel: 'I prayed today',
     intentionWord: 'Prayer intentions',

@@ -1,6 +1,7 @@
 import React, { createContext, useContext } from 'react';
 import { Theme } from '../core/theme';
 import type { SeasonLook } from './season';
+import type { Planned } from '../core/notify';
 
 export type EditionId = 'catholic' | 'muslim';
 
@@ -26,6 +27,10 @@ export type Edition = {
   keptRule: (doneIds: string[]) => boolean;
   circle: { members: { name: string; checkedIn: boolean; note?: string }[]; intentions: { who: string; text: string; prayed: number }[]; checkInLabel: string; intentionWord: string };
   seasonalProgram: string;   // paid seasonal program name
+  /** Turns the reminder switches in Me into phone notifications. Called as a React hook. */
+  useReminderPlan: (enabled: (id: string) => boolean) => Planned[];
+  /** Optional extra step after the welcome screen agrees (e.g. ask for location). */
+  afterConsent?: () => Promise<void>;
 };
 
 export const EditionCtx = createContext<Edition>(null as any);

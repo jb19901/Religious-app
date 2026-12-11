@@ -1,5 +1,6 @@
-import React, { useState, useRef } from 'react';
-import { View, Text, ScrollView, Pressable, Platform } from 'react-native';
+import React, { useState, useRef, useEffect } from 'react';
+import { View, Text, ScrollView, Pressable, Platform, AppState } from 'react-native';
+import { syncReminders } from '../core/notify';
 import { useTheme, Blossom, Label } from '../core/ui';
 import { sans, serif } from '../core/theme';
 import { useEdition } from './edition';
@@ -8,6 +9,20 @@ import { CircleScreen } from './Circle';
 import { MeScreen } from './Me';
 import { Onboarding } from './Onboarding';
 
+/** Keeps the phone's scheduled reminders in step with the switches in Me and today's prayer times. */
+function ReminderSync({ ask }: { ask: boolean }) {
+  const ed = useEdition();
+  const [rem] = useStored<Record<string, boolean>>(`${ed.id}:reminders`, {});
+  const [, wake] = useState(0);
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (st) => { if (st === 'active') wake((x) => x + 1); });
+    return () => sub.remove();
+  }, []);
+  const plan = ed.useReminderPlan((id) => (rem ?? {})[id] ?? true);
+  useEffect(() => { syncReminders(plan, ask).catch(() => {}); }, [plan, ask]);
+  return null;
+}
+
 export function Shell({ reminders, topInset = 0 }: { reminders: { id: string; title: string; sub: string }[]; topInset?: number }) {
   const t = useTheme();
   const ed = useEdition();
@@ -15,7 +30,7 @@ export function Shell({ reminders, topInset = 0 }: { reminders: { id: string; ti
   const [consent, setConsent, ready] = useStored<boolean>(`${ed.id}:consent`, false);
   const scroll = useRef<any>(null);
   if (!ready) return <View style={{ flex: 1, backgroundColor: t.bg }} />;
-  if (!consent) return <Onboarding onDone={() => setConsent(true)} />;
+  if (!consent) return <Onboarding onDone={async () => { await ed.afterConsent?.().catch(() => {}); setConsent(true); }} />;
 
   const tabs = [
     { label: 'Today', glyph: '☀︎', el: <ed.Today /> },
@@ -25,6 +40,7 @@ export function Shell({ reminders, topInset = 0 }: { reminders: { id: string; ti
   ];
   return (
     <View style={{ flex: 1, backgroundColor: t.bg }}>
+      <ReminderSync ask />
       <View style={{ paddingTop: topInset + 10, paddingHorizontal: 20, paddingBottom: 8, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <Text style={{ color: t.gold, fontSize: 14 }}>✦</Text>
         <Text style={{ fontFamily: serif, fontSize: 22, color: t.ink, letterSpacing: 0.5 }}>{ed.name}</Text>

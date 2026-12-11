@@ -26,13 +26,23 @@ export function useStored<T>(key: string, initial: T): [T, (v: T | ((p: T) => T)
 
   const set = useCallback((v: T | ((p: T) => T)) => {
     const prev = cache.has(key) ? cache.get(key) : initial;
-    const next = typeof v === 'function' ? (v as any)(prev) : v;
-    cache.set(key, next);
-    Promise.resolve().then(() => AsyncStorage.setItem(key, JSON.stringify(next))).catch(() => {});
-    listeners.get(key)?.forEach((l) => l(next));
+    setStored(key, typeof v === 'function' ? (v as any)(prev) : v);
   }, [key]);
 
   return [value, set, ready];
+}
+
+/** Save a value from outside a component (e.g. after an async permission prompt). */
+export function setStored<T>(key: string, next: T) {
+  cache.set(key, next);
+  Promise.resolve().then(() => AsyncStorage.setItem(key, JSON.stringify(next))).catch(() => {});
+  listeners.get(key)?.forEach((l) => l(next));
+}
+
+/** Read a value from outside a component. */
+export async function getStored<T>(key: string, initial: T): Promise<T> {
+  if (cache.has(key)) return cache.get(key) ?? initial;
+  try { const raw = await AsyncStorage.getItem(key); return raw != null ? JSON.parse(raw) : initial; } catch { return initial; }
 }
 
 export async function clearAll(prefix: string) {
