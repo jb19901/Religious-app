@@ -29,7 +29,21 @@ export const cities: City[] = [
   { name: 'Lagos', lat: 6.5244, lon: 3.3792, tz: 'Africa/Lagos', method: 'MuslimWorldLeague' },
 ];
 
-export type PrayerSettings = { city: string; method: MethodId | null; hanafi: boolean | null };
+/** city is a name from the list, or 'gps' to use the phone's saved position in gps. */
+export type PrayerSettings = { city: string; method: MethodId | null; hanafi: boolean | null; gps?: { lat: number; lon: number; tz: string; label: string } };
+export const GPS = 'gps';
+
+function distanceKm(a: { lat: number; lon: number }, b: { lat: number; lon: number }) {
+  const r = Math.PI / 180;
+  const dLat = (b.lat - a.lat) * r, dLon = (b.lon - a.lon) * r;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLon / 2) ** 2;
+  return 12742 * Math.asin(Math.sqrt(h));
+}
+
+/** The listed city closest to a point, used for the regional default method. */
+export function nearestCity(p: { lat: number; lon: number }): City {
+  return cities.reduce((best, c) => (distanceKm(p, c) < distanceKm(p, best) ? c : best), cities[0]);
+}
 export function usePrayerSettings() {
   return useStored<PrayerSettings>('muslim:prayerSettings', { city: 'Perth', method: null, hanafi: null });
 }
@@ -43,7 +57,13 @@ function cityDate(tz: string, offsetDays = 0) {
 }
 
 export function resolve(s: PrayerSettings) {
-  const city = cities.find((c) => c.name === s.city) ?? cities[0];
+  let city: City;
+  if (s.city === GPS && s.gps) {
+    const near = nearestCity(s.gps);
+    city = { name: s.gps.label, lat: s.gps.lat, lon: s.gps.lon, tz: s.gps.tz, method: near.method, hanafi: near.hanafi };
+  } else {
+    city = cities.find((c) => c.name === s.city) ?? cities[0];
+  }
   const method = s.method ?? city.method;
   const hanafi = s.hanafi ?? !!city.hanafi;
   return { city, method, hanafi };

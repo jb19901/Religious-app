@@ -1,3 +1,5 @@
+import { useHeading } from '../core/heading';
+import { locateMe } from './location';
 import React, { useState } from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { Card, H1, H2, Body, Label, Button, Review, Guess, Sprig, Pill, useTheme, Blossom } from '../core/ui';
@@ -6,7 +8,7 @@ import { addDays, dayKey, daysBetween, shortDate } from '../core/dates';
 import { useStored } from '../core/storage';
 import { useLog, useSubscribed } from '../shared/useLog';
 import { Paywall } from '../shared/Paywall';
-import { cities, methodLabels, MethodId, usePrayerSettings, resolve, computeTimes, fmt } from './prayer';
+import { cities, methodLabels, MethodId, usePrayerSettings, resolve, computeTimes, fmt, GPS } from './prayer';
 import { dhikr, RAMADAN_START_2027, EID_FITR_2027, quranLink } from './content';
 import { QiblaDial } from './Today';
 
@@ -133,6 +135,8 @@ function Settings() {
   const cur = s ?? { city: 'Perth', method: null, hanafi: null };
   const r = resolve(cur);
   const [open, setOpen] = useState<'city' | 'method' | null>(null);
+  const [locating, setLocating] = useState(false);
+  const [locNote, setLocNote] = useState<string | null>(null);
   const chip = (label: string, on: boolean, onPress: () => void) => (
     <Pressable key={label} onPress={onPress} style={{ paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, backgroundColor: on ? t.primary : t.primarySoft, marginRight: 6, marginBottom: 6 }}>
       <Text style={{ fontFamily: sans, fontSize: 13, color: on ? '#fff' : t.primary }}>{label}</Text>
@@ -142,9 +146,18 @@ function Settings() {
     <Card>
       <H2>Prayer time settings</H2>
       <Label style={{ marginTop: 8 }}>Location</Label>
-      <Pressable onPress={() => setOpen(open === 'city' ? null : 'city')}><Body>📍 {r.city.name}  <Text style={{ color: t.primary }}>change</Text></Body></Pressable>
-      {open === 'city' ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginTop: 8 }}>{cities.map((c) => chip(c.name, c.name === r.city.name, () => { setS({ ...cur, city: c.name }); setOpen(null); }))}</View> : null}
-      <Body muted style={{ fontSize: 12 }}>The phone app uses your GPS location. The preview uses a city list.</Body>
+      <Pressable onPress={() => setOpen(open === 'city' ? null : 'city')}><Body>📍 {r.city.name}{cur.city === GPS ? ' (my location)' : ''}  <Text style={{ color: t.primary }}>change</Text></Body></Pressable>
+      {open === 'city' ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginTop: 8 }}>
+        {chip(locating ? 'Finding you…' : 'Use my location', cur.city === GPS, async () => {
+          setLocating(true); setLocNote(null);
+          const place = await locateMe();
+          setLocating(false);
+          if (place) { setS({ ...cur, city: GPS, gps: place }); setOpen(null); }
+          else setLocNote('Location is off for this app. Turn it on in your phone settings, or pick a city.');
+        })}
+        {cities.map((c) => chip(c.name, cur.city !== GPS && c.name === r.city.name, () => { setS({ ...cur, city: c.name }); setOpen(null); }))}
+      </View> : null}
+      {locNote ? <Body muted style={{ fontSize: 12 }}>{locNote}</Body> : null}
 
       <Label style={{ marginTop: 14 }}>Calculation method</Label>
       <Pressable onPress={() => setOpen(open === 'method' ? null : 'method')}><Body>{methodLabels[r.method]}{cur.method ? '' : ' (regional default)'}  <Text style={{ color: t.primary }}>change</Text></Body></Pressable>
@@ -167,14 +180,18 @@ export function MuslimPractice() {
   const t = useTheme();
   const [s] = usePrayerSettings();
   const times = computeTimes(s ?? { city: 'Perth', method: null, hanafi: null });
+  const heading = useHeading();
   return (
     <View>
       <Ramadan />
       <Tasbih />
       <Card style={{ alignItems: 'center' }}>
         <H2>Qibla</H2>
-        <QiblaDial bearing={times.qibla} size={180} />
+        <QiblaDial bearing={times.qibla} heading={heading} size={180} />
         <Body style={{ marginTop: 8 }}>{Math.round(times.qibla)}° from true North in {times.city.name}</Body>
+        {heading != null
+          ? <Body muted style={{ fontSize: 12, marginTop: 4, textAlign: 'center' }}>{Math.abs(((times.qibla - heading + 540) % 360) - 180) < 5 ? 'You are facing the qibla.' : 'Hold your phone flat and turn until the gold arrow points to the top.'} Keep away from metal and magnets.</Body>
+          : <Body muted style={{ fontSize: 12, marginTop: 4, textAlign: 'center' }}>On your phone the dial turns with you, once location is allowed.</Body>}
       </Card>
       <QuranPlan />
       <Qada />

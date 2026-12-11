@@ -3,7 +3,7 @@ import { View, ScrollView } from 'react-native';
 import { H1, Body, Button, Blossom, Leaf, useTheme } from '../core/ui';
 import { useEdition } from './edition';
 
-export function Onboarding({ onDone }: { onDone: () => void }) {
+export function Onboarding({ onDone }: { onDone: () => void | Promise<void> }) {
   const t = useTheme();
   const ed = useEdition();
   return (

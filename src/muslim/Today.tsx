@@ -11,14 +11,21 @@ import { computeTimes, fmt, nextPrayer, usePrayerSettings, hijriToday, methodLab
 import { RAMADAN_START_2027, quranLink } from './content';
 import { useSeason } from '../shared/season';
 
-export function QiblaDial({ bearing, size = 140 }: { bearing: number; size?: number }) {
+/** With a live heading the dial turns like a compass: the gold arrow points at the qibla in the real world,
+ *  and reaches the top of the screen when the phone faces it. Without one it is a fixed map-style dial. */
+export function QiblaDial({ bearing, heading = null, size = 140 }: { bearing: number; heading?: number | null; size?: number }) {
   const t = useTheme();
+  const turn = heading == null ? 0 : -heading;
+  const facing = heading != null && Math.abs(((bearing - heading + 540) % 360) - 180) < 5;
   return (
     <Svg width={size} height={size} viewBox="0 0 100 100">
-      <Circle cx="50" cy="50" r="46" fill="#fff" stroke={t.line} strokeWidth="2" />
+      <Circle cx="50" cy="50" r="46" fill="#fff" stroke={facing ? t.gold : t.line} strokeWidth={facing ? 3 : 2} />
       <Circle cx="50" cy="50" r="38" fill={t.primarySoft} />
-      {[0, 90, 180, 270].map((a) => <Path key={a} d="M50 6 L50 12" stroke={t.muted} strokeWidth="1.5" rotation={a} origin="50,50" />)}
-      <G rotation={bearing} origin="50,50">
+      {heading != null ? <Path d="M50 1 L53 6 L47 6 Z" fill={t.ink} /> : null}
+      <G rotation={turn} origin="50,50">
+        {[0, 90, 180, 270].map((a) => <Path key={a} d="M50 6 L50 12" stroke={a === 0 ? t.primary : t.muted} strokeWidth={a === 0 ? 2.5 : 1.5} rotation={a} origin="50,50" />)}
+      </G>
+      <G rotation={bearing + turn} origin="50,50">
         <Path d="M50 14 L57 52 L50 46 L43 52 Z" fill={t.gold} />
         <Path d="M50 86 L55 52 L50 56 L45 52 Z" fill={t.line} />
       </G>

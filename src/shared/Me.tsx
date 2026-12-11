@@ -31,7 +31,7 @@ export function MeScreen({ reminders }: { reminders: { id: string; title: string
         {reminders.map((r) => (
           <Row key={r.id} title={r.title} sub={r.sub} right={<Toggle on={(rem ?? {})[r.id] ?? true} onChange={(v) => setRem({ ...(rem ?? {}), [r.id]: v })} />} />
         ))}
-        <Body muted style={{ fontSize: 12, marginTop: 8 }}>Alerts fire in the phone build. The web preview only saves your choices.</Body>
+        <Body muted style={{ fontSize: 12, marginTop: 8 }}>Alerts arrive on your phone even when the app is closed. The web preview only saves your choices.</Body>
       </Card>
       <Card>
         <H2>Privacy</H2>

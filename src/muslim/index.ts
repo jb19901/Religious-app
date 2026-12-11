@@ -4,6 +4,10 @@ import { MuslimToday } from './Today';
 import { MuslimPractice } from './Practice';
 import { MihrabTree, MuslimCorner } from './Art';
 import { muslimSeasons, muslimSeasonKey } from './content';
+import { useMuslimReminderPlan } from './reminders';
+import { locateMe } from './location';
+import { GPS, PrayerSettings } from './prayer';
+import { getStored, setStored } from '../core/storage';
 
 export const muslim: Edition = {
   id: 'muslim',
@@ -24,6 +28,15 @@ export const muslim: Edition = {
   coreItems: ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha', 'quran', 'dhikr'],
   keptRule: (ids) => ids.length > 0,
   seasonalProgram: 'Ramadan program',
+  useReminderPlan: useMuslimReminderPlan,
+  // Prayer times need a location: ask right after the welcome screen. Saying no keeps the city list.
+  afterConsent: async () => {
+    const place = await locateMe();
+    if (!place) return;
+    const key = 'muslim:prayerSettings';
+    const cur = await getStored<PrayerSettings>(key, { city: 'Perth', method: null, hanafi: null });
+    setStored(key, { ...cur, city: GPS, gps: place });
+  },
   circle: {
     checkInLabel: 'I prayed all five today',
     intentionWord: 'Dua requests',
