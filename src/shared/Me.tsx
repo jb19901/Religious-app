@@ -1,0 +1,88 @@
+import React from 'react';
+import { View, Text, Pressable } from 'react-native';
+import { Card, H2, Body, Button, Label, Toggle, useTheme, Guess } from '../core/ui';
+import { sans } from '../core/theme';
+import { useStored, clearAll } from '../core/storage';
+import { useEdition } from './edition';
+import { useSubscribed } from './useLog';
+
+function Row({ title, sub, right }: { title: string; sub?: string; right: React.ReactNode }) {
+  const t = useTheme();
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 12, borderBottomWidth: 1, borderColor: t.line, gap: 12 }}>
+      <View style={{ flex: 1 }}>
+        <Text style={{ fontFamily: sans, fontSize: 15, color: t.ink }}>{title}</Text>
+        {sub ? <Text style={{ fontFamily: sans, fontSize: 12, color: t.muted, marginTop: 2 }}>{sub}</Text> : null}
+      </View>
+      {right}
+    </View>
+  );
+}
+
+export function MeScreen({ reminders }: { reminders: { id: string; title: string; sub: string }[] }) {
+  const ed = useEdition();
+  const [sub, setSub] = useSubscribed();
+  const [rem, setRem] = useStored<Record<string, boolean>>(`${ed.id}:reminders`, {});
+  const [share, setShare] = useStored<boolean>(`${ed.id}:shareCheckins`, true);
+  return (
+    <View>
+      <Card>
+        <H2>Reminders</H2>
+        {reminders.map((r) => (
+          <Row key={r.id} title={r.title} sub={r.sub} right={<Toggle on={(rem ?? {})[r.id] ?? true} onChange={(v) => setRem({ ...(rem ?? {}), [r.id]: v })} />} />
+        ))}
+        <Body muted style={{ fontSize: 12, marginTop: 8 }}>Alerts fire in the phone build. The web preview only saves your choices.</Body>
+      </Card>
+      <Card>
+        <H2>Privacy</H2>
+        <Body muted style={{ fontSize: 14 }}>Your faith is personal. Your practice log stays on this phone. No ads, no tracking, and we never sell data.</Body>
+        <Row title="Share check-ins with my circle" sub="Only a yes/no for today, never details" right={<Toggle on={share ?? true} onChange={setShare} />} />
+        <Guess>cloud backup is off until accounts exist</Guess>
+      </Card>
+      <Card>
+        <H2>{ed.name} Plus</H2>
+        <Row title={sub ? 'Plus is active (prototype)' : 'Free plan'} sub={sub ? 'Circle and seasonal program unlocked' : 'Daily practice is free forever'} right={<Toggle on={!!sub} onChange={setSub} />} />
+      </Card>
+      <SeasonPicker />
+      <Card>
+        <Label>Prototype tools</Label>
+        <Button kind="ghost" small title="Reset this edition (clears demo data)" onPress={() => clearAll(`${ed.id}:`)} />
+        <Body muted style={{ fontSize: 12, marginTop: 10 }}>Content marked "For advisor review" is placeholder text that our {ed.id === 'catholic' ? 'Catholic' : 'Muslim'} advisor must approve before launch.</Body>
+      </Card>
+    </View>
+  );
+}
+
+function SeasonPicker() {
+  const t = useTheme();
+  const ed = useEdition();
+  const [preview, setPreview] = useStored<string | null>(`${ed.id}:seasonPreview`, null);
+  const [optIn, setOptIn] = useStored<Record<string, boolean>>(`${ed.id}:optionalSeasons`, {});
+  const on = (k: string) => !!(optIn ?? {})[k];
+  const isOptional = (k: string) => !!ed.optionalSeasons?.some((o) => o.key === k);
+  const todayRaw = ed.seasonKey(new Date());
+  const today = ed.seasons[isOptional(todayRaw) && !on(todayRaw) ? ed.standardSeason : todayRaw];
+  const chip = (key: string | null, label: string, colour: string) => {
+    const on = (preview ?? null) === key;
+    return (
+      <Pressable key={label} onPress={() => setPreview(key)} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, borderWidth: 1, borderColor: on ? colour : t.line, backgroundColor: on ? colour : '#fff', marginRight: 6, marginBottom: 6 }}>
+        <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: on ? '#fff' : colour }} />
+        <Text style={{ fontFamily: sans, fontSize: 13, color: on ? '#fff' : t.ink }}>{label}</Text>
+      </Pressable>
+    );
+  };
+  return (
+    <Card>
+      <H2>Seasonal colours</H2>
+      <Body muted style={{ fontSize: 13, marginBottom: 10 }}>The app changes colour with the {ed.id === 'catholic' ? "Church's seasons" : 'Islamic year'}. Today: {today.name}. Tap a season to preview it.</Body>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
+        {chip(null, 'Follow today', today.primary)}
+        {Object.values(ed.seasons).filter((s) => !isOptional(s.key) || on(s.key)).map((s) => chip(s.key, s.name, s.primary))}
+      </View>
+      {(ed.optionalSeasons ?? []).map((o) => (
+        <Row key={o.key} title={o.label} sub={`${o.sub}. Optional, off unless you turn it on.`} right={<Toggle on={on(o.key)} onChange={(v) => { setOptIn({ ...(optIn ?? {}), [o.key]: v }); if (!v && preview === o.key) setPreview(null); }} />} />
+      ))}
+      {ed.id === 'muslim' ? <Guess>which occasions get colours, and Mawlid off by default, for the advisor</Guess> : <Guess>Ordinary Time stays blue (brand) instead of liturgical green</Guess>}
+    </Card>
+  );
+}

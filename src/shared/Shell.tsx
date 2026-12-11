@@ -1,0 +1,45 @@
+import React, { useState, useRef } from 'react';
+import { View, Text, ScrollView, Pressable, Platform } from 'react-native';
+import { useTheme, Blossom, Label } from '../core/ui';
+import { sans, serif } from '../core/theme';
+import { useEdition } from './edition';
+import { useStored } from '../core/storage';
+import { CircleScreen } from './Circle';
+import { MeScreen } from './Me';
+import { Onboarding } from './Onboarding';
+
+export function Shell({ reminders, topInset = 0 }: { reminders: { id: string; title: string; sub: string }[]; topInset?: number }) {
+  const t = useTheme();
+  const ed = useEdition();
+  const [tab, setTab] = useState(0);
+  const [consent, setConsent, ready] = useStored<boolean>(`${ed.id}:consent`, false);
+  const scroll = useRef<any>(null);
+  if (!ready) return <View style={{ flex: 1, backgroundColor: t.bg }} />;
+  if (!consent) return <Onboarding onDone={() => setConsent(true)} />;
+
+  const tabs = [
+    { label: 'Today', glyph: '☀︎', el: <ed.Today /> },
+    { label: ed.practiceTab, glyph: ed.id === 'catholic' ? '✝︎' : '☾', el: <ed.Practice /> },
+    { label: 'Circle', glyph: '♡', el: <CircleScreen /> },
+    { label: 'Me', glyph: '❀', el: <MeScreen reminders={reminders} /> },
+  ];
+  return (
+    <View style={{ flex: 1, backgroundColor: t.bg }}>
+      <View style={{ paddingTop: topInset + 10, paddingHorizontal: 20, paddingBottom: 8, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+        <Text style={{ color: t.gold, fontSize: 14 }}>✦</Text>
+        <Text style={{ fontFamily: serif, fontSize: 22, color: t.ink, letterSpacing: 0.5 }}>{ed.name}</Text>
+      </View>
+      <ScrollView showsVerticalScrollIndicator={false} ref={scroll} style={{ flex: 1 }} contentContainerStyle={{ padding: 16, paddingBottom: 40 }}>
+        {tabs[tab].el}
+      </ScrollView>
+      <View style={{ flexDirection: 'row', borderTopWidth: 1, borderColor: t.line, backgroundColor: '#FFFFFFEE', paddingBottom: Platform.OS === 'ios' ? 24 : 8, paddingTop: 8 }}>
+        {tabs.map((x, i) => (
+          <Pressable key={x.label} onPress={() => { setTab(i); scroll.current?.scrollTo({ y: 0, animated: false }); }} style={{ flex: 1, alignItems: 'center', gap: 2 }}>
+            <Text style={{ fontSize: 20, color: i === tab ? t.primary : t.muted }}>{x.glyph}</Text>
+            <Text style={{ fontFamily: sans, fontSize: 11, color: i === tab ? t.primary : t.muted, fontWeight: i === tab ? '700' : '400' }}>{x.label}</Text>
+          </Pressable>
+        ))}
+      </View>
+    </View>
+  );
+}
