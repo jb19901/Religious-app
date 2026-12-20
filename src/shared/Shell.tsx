@@ -12,6 +12,7 @@ import { CircleScreen } from './Circle';
 import { MeScreen } from './Me';
 import { Onboarding } from './Onboarding';
 import { PageTurn } from '../core/PageTurn';
+import { useT } from '../core/i18n';
 
 /** Keeps the phone's scheduled reminders in step with the switches in Me and today's prayer times. */
 function ReminderSync({ ask }: { ask: boolean }) {
@@ -30,6 +31,7 @@ function ReminderSync({ ask }: { ask: boolean }) {
 export function Shell({ reminders, topInset = 0 }: { reminders: { id: string; title: string; sub: string }[]; topInset?: number }) {
   const t = useTheme();
   const ed = useEdition();
+  const tt = useT();
   const [tab, setTab] = useState(0);
   useEffect(() => { startPurchases(ed.id); }, [ed.id]);
   const [haptics] = useStored<boolean>(HAPTICS_KEY, true);
@@ -40,10 +42,10 @@ export function Shell({ reminders, topInset = 0 }: { reminders: { id: string; ti
   if (!consent) return <Onboarding onDone={async () => { await ed.afterConsent?.().catch(() => {}); setConsent(true); }} />;
 
   const tabs = [
-    { label: 'Today', glyph: '☀︎', el: <ed.Today /> },
-    { label: ed.practiceTab, glyph: ed.id === 'catholic' ? '✝︎' : '☾', el: <ed.Practice /> },
-    { label: 'Circle', glyph: '♡', el: <CircleScreen /> },
-    { label: 'Me', glyph: '❀', el: <MeScreen reminders={reminders} /> },
+    { label: tt('Today'), glyph: '☀︎', el: <ed.Today /> },
+    { label: tt(ed.practiceTab), glyph: ed.id === 'catholic' ? '✝︎' : '☾', el: <ed.Practice /> },
+    { label: tt('Circle'), glyph: '♡', el: <CircleScreen /> },
+    { label: tt('Me'), glyph: '❀', el: <MeScreen reminders={reminders} /> },
   ];
   return (
     <View style={{ flex: 1, backgroundColor: t.bg }}>
@@ -57,7 +59,7 @@ export function Shell({ reminders, topInset = 0 }: { reminders: { id: string; ti
       </ScrollView>
       <View style={{ flexDirection: 'row', borderTopWidth: 1, borderColor: t.line, backgroundColor: '#FFFFFFEE', paddingBottom: Platform.OS === 'ios' ? 24 : 8, paddingTop: 8 }}>
         {tabs.map((x, i) => (
-          <Tap key={x.label} onPress={() => { setTab(i); scroll.current?.scrollTo({ y: 0, animated: false }); }} style={{ flex: 1, alignItems: 'center', gap: 2 }}>
+          <Tap key={i} onPress={() => { setTab(i); scroll.current?.scrollTo({ y: 0, animated: false }); }} style={{ flex: 1, alignItems: 'center', gap: 2 }}>
             <Text style={{ fontSize: 20, color: i === tab ? t.primary : t.muted }}>{x.glyph}</Text>
             <Text style={{ fontFamily: sans, fontSize: 11, color: i === tab ? t.primary : t.muted, fontWeight: i === tab ? '700' : '400' }}>{x.label}</Text>
           </Tap>

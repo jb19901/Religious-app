@@ -1,5 +1,6 @@
 import { Coordinates, CalculationMethod, PrayerTimes, Qibla, Madhab, CalculationParameters } from 'adhan';
 import { useStored } from '../core/storage';
+import { Lang, localeOf } from '../core/i18n';
 
 export type City = { name: string; lat: number; lon: number; tz: string; method: MethodId; hanafi?: boolean };
 export type MethodId = 'MuslimWorldLeague' | 'Egyptian' | 'Karachi' | 'UmmAlQura' | 'Dubai' | 'MoonsightingCommittee' | 'NorthAmerica' | 'Kuwait' | 'Qatar' | 'Singapore' | 'Turkey' | 'Tehran';
@@ -79,7 +80,7 @@ export function computeTimes(s: PrayerSettings, offsetDays = 0) {
   return { city, method, hanafi, list, sunrise: pt.sunrise, qibla: Qibla(coords) };
 }
 
-export const fmt = (d: Date, tz: string) => d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: tz });
+export const fmt = (d: Date, tz: string, lang: Lang = 'en') => d.toLocaleTimeString(localeOf[lang], { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: tz });
 
 export function nextPrayer(s: PrayerSettings) {
   const now = Date.now();
@@ -90,8 +91,8 @@ export function nextPrayer(s: PrayerSettings) {
   return { ...tm.list[0], tz: tm.city.tz };
 }
 
-export function hijriToday(): string | null {
+export function hijriToday(lang: Lang = 'en'): string | null {
   try {
-    return new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date());
+    return new Intl.DateTimeFormat(`${localeOf[lang]}-u-ca-islamic-umalqura`, { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date());
   } catch { return null; }
 }
