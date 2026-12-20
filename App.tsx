@@ -12,6 +12,8 @@ import { SeasonCtx } from './src/shared/season';
 import { useStored } from './src/core/storage';
 import { catholic, catholicReminders } from './src/catholic';
 import { muslim, muslimReminders } from './src/muslim';
+import { LangCtx } from './src/core/i18n';
+import { useResolvedLang } from './src/shared/Language';
 
 // Which edition this build is. Store builds set EXPO_PUBLIC_EDITION=catholic or =muslim.
 // The web preview leaves it unset and shows a switcher.
@@ -27,7 +29,10 @@ function EditionApp({ ed, topInset }: { ed: Edition; topInset?: number }) {
   if (ed.optionalSeasons?.some((o) => o.key === todayKey) && !(optIn ?? {})[todayKey]) todayKey = ed.standardSeason;
   const look = ed.seasons[preview ?? ''] ?? ed.seasons[todayKey] ?? ed.seasons[ed.standardSeason];
   const theme = { ...ed.theme, primary: look.primary, primarySoft: look.primarySoft };
+  // Language is shared by both editions and saved on the phone (Me → Language).
+  const lang = useResolvedLang();
   return (
+   <LangCtx.Provider value={lang}>
     <EditionCtx.Provider value={ed}>
      <SeasonCtx.Provider value={look}>
       <ThemeCtx.Provider value={theme}>
@@ -37,6 +42,7 @@ function EditionApp({ ed, topInset }: { ed: Edition; topInset?: number }) {
       </ThemeCtx.Provider>
      </SeasonCtx.Provider>
     </EditionCtx.Provider>
+   </LangCtx.Provider>
   );
 }
 

@@ -10,6 +10,7 @@ import { StreakCard } from '../shared/StreakCard';
 import { computeTimes, fmt, nextPrayer, usePrayerSettings, hijriToday, methodLabels } from './prayer';
 import { RAMADAN_START_2027, quranLink } from './content';
 import { useSeason } from '../shared/season';
+import { useT, useLang } from '../core/i18n';
 
 /** With a live heading the dial turns like a compass: the gold arrow points at the qibla in the real world,
  *  and reaches the top of the screen when the phone faces it. Without one it is a fixed map-style dial. */
@@ -36,6 +37,8 @@ export function QiblaDial({ bearing, heading = null, size = 140 }: { bearing: nu
 
 export function MuslimToday() {
   const t = useTheme();
+  const tt = useT();
+  const lang = useLang();
   const look = useSeason();
   const [settings] = usePrayerSettings();
   const { isDone, toggle } = useLog();
@@ -47,7 +50,7 @@ export function MuslimToday() {
   const next = nextPrayer(s);
   const mins = Math.max(0, Math.round((next.time.getTime() - Date.now()) / 60000));
   const now = new Date();
-  const hijri = hijriToday();
+  const hijri = hijriToday(lang);
   const toRamadan = daysBetween(now, RAMADAN_START_2027);
   const nextJuz = Array.from({ length: 30 }, (_, i) => i + 1).find((j) => !(juzRead ?? []).includes(j)) ?? 1;
   const isMonThu = now.getDay() === 1 || now.getDay() === 4;
@@ -56,36 +59,36 @@ export function MuslimToday() {
     <View>
       <Card tint={look.tint} style={{ paddingTop: 22 }}>
         <Sprig style={{ right: -8, top: -8 }} />
-        <Label style={{ color: look.key === 'standard' ? t.gold : look.ink }}>{longDate(now)}</Label>
-        {hijri ? <Body muted style={{ fontSize: 13, marginTop: -2 }}>{hijri} (est.)</Body> : null}
-        <Text style={{ fontFamily: sans, color: t.muted, marginTop: 14 }}>Next: {next.name} in {Math.floor(mins / 60) > 0 ? `${Math.floor(mins / 60)}h ` : ''}{mins % 60}m</Text>
-        <H1 style={{ fontSize: 44, marginTop: 2 }}>{fmt(next.time, next.tz)}</H1>
+        <Label style={{ color: look.key === 'standard' ? t.gold : look.ink }}>{longDate(now, lang)}</Label>
+        {hijri ? <Body muted style={{ fontSize: 13, marginTop: -2 }}>{tt('{date} (est.)', { date: hijri })}</Body> : null}
+        <Text style={{ fontFamily: sans, color: t.muted, marginTop: 14 }}>{tt('Next: {prayer} in {time}', { prayer: tt(next.name), time: Math.floor(mins / 60) > 0 ? tt('{h}h {m}m', { h: Math.floor(mins / 60), m: mins % 60 }) : tt('{m}m', { m: mins % 60 }) })}</Text>
+        <H1 style={{ fontSize: 44, marginTop: 2 }}>{fmt(next.time, next.tz, lang)}</H1>
         <View style={{ flexDirection: 'row', gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
-          <Pill text={`📍 ${times.city.name}`} bg="#FFFFFFAA" />
-          {look.key !== 'standard' ? <Pill text={look.note || look.name} bg="#FFFFFFAA" color={look.ink} /> : null}
-          {look.key === 'standard' && toRamadan > 0 && toRamadan <= 90 ? <Pill text={`Ramadan in ~${toRamadan} days`} bg="#FFFFFFAA" color="#A8873B" /> : null}
+          <Pill text={`📍 ${tt(times.city.name)}`} bg="#FFFFFFAA" />
+          {look.key !== 'standard' ? <Pill text={tt(look.note || look.name)} bg="#FFFFFFAA" color={look.ink} /> : null}
+          {look.key === 'standard' && toRamadan > 0 && toRamadan <= 90 ? <Pill text={tt('Ramadan in ~{n} days', { n: toRamadan })} bg="#FFFFFFAA" color="#A8873B" /> : null}
         </View>
       </Card>
 
       <Card>
-        <H2>Today's prayers</H2>
+        <H2>{tt("Today's prayers")}</H2>
         {times.list.map((p) => (
-          <CheckRow key={p.name} title={p.name} done={isDone(p.name.toLowerCase())} onToggle={() => toggle(p.name.toLowerCase())}
-            right={<Text style={{ fontFamily: sans, fontSize: 16, color: next.name === p.name ? t.primary : t.muted, fontWeight: next.name === p.name ? '700' : '400' }}>{fmt(p.time, times.city.tz)}</Text>} />
+          <CheckRow key={p.name} title={tt(p.name)} done={isDone(p.name.toLowerCase())} onToggle={() => toggle(p.name.toLowerCase())}
+            right={<Text style={{ fontFamily: sans, fontSize: 16, color: next.name === p.name ? t.primary : t.muted, fontWeight: next.name === p.name ? '700' : '400' }}>{fmt(p.time, times.city.tz, lang)}</Text>} />
         ))}
-        <Body muted style={{ fontSize: 12, marginTop: 8 }}>Sunrise {fmt(times.sunrise, times.city.tz)} · {methodLabels[times.method]} · Asr {times.hanafi ? 'Hanafi' : 'standard'}. Change in Practice → Settings.</Body>
+        <Body muted style={{ fontSize: 12, marginTop: 8 }}>{tt('Sunrise {time}', { time: fmt(times.sunrise, times.city.tz, lang) })} · {methodLabels[times.method]} · {tt(times.hanafi ? 'Asr Hanafi' : 'Asr standard')}. {tt('Change in Practice → Settings.')}</Body>
       </Card>
 
       <StreakCard />
 
       <Card>
-        <H2>Quran today</H2>
-        <Body>Juz {nextJuz} of 30 in your reading plan</Body>
+        <H2>{tt('Quran today')}</H2>
+        <Body>{tt('Juz {n} of 30 in your reading plan', { n: nextJuz })}</Body>
         <View style={{ height: 8, backgroundColor: t.primarySoft, borderRadius: 4, marginVertical: 10 }}>
           <View style={{ width: `${((juzRead ?? []).length / 30) * 100}%`, height: 8, backgroundColor: t.gold, borderRadius: 4 }} />
         </View>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-          <LinkText url={quranLink(nextJuz)}>Open Juz {nextJuz} on Quran.com ↗</LinkText>
+          <LinkText url={quranLink(nextJuz)}>{tt('Open Juz {n} on Quran.com', { n: nextJuz })} ↗</LinkText>
           <CheckMini done={isDone('quran')} onPress={() => toggle('quran')} />
         </View>
         <Review note="reading source & translation choice" />
@@ -95,16 +98,16 @@ export function MuslimToday() {
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
           <QiblaDial bearing={times.qibla} size={90} />
           <View style={{ flex: 1 }}>
-            <H2 style={{ marginBottom: 2 }}>Qibla</H2>
-            <Body>{Math.round(times.qibla)}° from true North</Body>
-            <Body muted style={{ fontSize: 12 }}>On the phone, the arrow turns with your compass.</Body>
+            <H2 style={{ marginBottom: 2 }}>{tt('Qibla')}</H2>
+            <Body>{tt('{deg}° from true North', { deg: Math.round(times.qibla) })}</Body>
+            <Body muted style={{ fontSize: 12 }}>{tt('On the phone, the arrow turns with your compass.')}</Body>
           </View>
         </View>
       </Card>
 
       <Card>
-        <H2>Fasting</H2>
-        <CheckRow title={isMonThu ? 'Sunnah fast (Monday/Thursday)' : 'Voluntary fast'} sub={`Suhoor ends ${fmt(times.list[0].time, times.city.tz)} · Iftar ${fmt(times.list[3].time, times.city.tz)}`} done={isDone('fast')} onToggle={() => toggle('fast')} />
+        <H2>{tt('Fasting')}</H2>
+        <CheckRow title={tt(isMonThu ? 'Sunnah fast (Monday/Thursday)' : 'Voluntary fast')} sub={tt('Suhoor ends {a} · Iftar {b}', { a: fmt(times.list[0].time, times.city.tz, lang), b: fmt(times.list[3].time, times.city.tz, lang) })} done={isDone('fast')} onToggle={() => toggle('fast')} />
         <Review note="fasting guidance wording" />
       </Card>
     </View>
@@ -112,5 +115,6 @@ export function MuslimToday() {
 }
 
 function CheckMini({ done, onPress }: { done: boolean; onPress: () => void }) {
-  return <Button small kind={done ? 'soft' : 'primary'} title={done ? 'Read ✓' : 'Mark read'} onPress={onPress} />;
+  const tt = useT();
+  return <Button small kind={done ? 'soft' : 'primary'} title={tt(done ? 'Read ✓' : 'Mark read')} onPress={onPress} />;
 }
